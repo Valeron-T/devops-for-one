@@ -1,0 +1,113 @@
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.0.1
+    profiles: ["services"]
+    container_name: elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.http.ssl.enabled=false
+      - xpack.security.transport.ssl.enabled=false
+      # Generous limits due to low storage on my system. Use appropriate limits or comment these out to use defaults.
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g      
+      - "cluster.routing.allocation.disk.watermark.low=95%"
+      - "cluster.routing.allocation.disk.watermark.high=98%"
+      - "cluster.routing.allocation.disk.watermark.flood_stage=99%"
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    ports:
+      - "9200:9200"
+      - "9300:9300"
+    volumes:
+      - elasticsearch-data:/usr/share/elasticsearch/data
+    deploy:
+      resources:
+        limits:
+          memory: 2.5GB
+        reservations:
+          memory: 1GB 
+    networks:
+      - obs-net
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:9.0.1
+    profiles: ["services"]
+    container_name: kibana
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+      - ELASTICSEARCH_USERNAME=kibana_system
+      - XPACK_ENCRYPTEDSAVEDOBJECTS_ENCRYPTIONKEY=${KIBANA_ENCRYPTION_KEY}
+      - XPACK_REPORTING_ENCRYPTIONKEY=${KIBANA_REPORTING_KEY}
+      - XPACK_SECURITY_ENCRYPTIONKEY=${KIBANA_SECURITY_KEY}
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.kibana.rule=Host(`kibana.localhost`)"
+      - "traefik.http.routers.kibana.entrypoints=web"
+    depends_on:
+      - elasticsearch
+    deploy:
+      resources:
+        limits:
+          memory: 1GB  # Hard limit at 2GB
+        reservations:
+          memory: 100MB
+    networks:
+      - obs-net
+
+  prometheus:
+    profiles: ["services"]
+    image: prom/prometheus
+    container_name: prometheus
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus-data:/prometheus
+    restart: always
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.prometheus.entrypoints=web"
+    networks:
+      - obs-net
+
+  grafana:
+    profiles: ["services"]
+    image: grafana/grafana
+    container_name: grafana
+    environment:
+      # Initial Login password
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana-storage:/var/lib/grafana
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.grafana.rule=Host(`grafana.localhost`)"
+      - "traefik.http.routers.grafana.entrypoints=web"
+    restart: always
+    networks:
+      - obs-net
+
+  traefik:
+    profiles: ["traefik"]
+    image: "traefik:v3.4"
+    container_name: "traefik"
+    ports:
+      - "80:80"
+      - "443:443"
+      - "8080:8080"
+    networks:
+      - obs-net
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+      - "./traefik-data:/etc/traefik/acme"
+      - "./traefik/config.yaml:/etc/traefik/traefik.yaml:ro"
+      
+volumes:
+  elasticsearch-data:
+  traefik-data:
+  grafana-storage:
+  prometheus-data:
+
+networks:
+  obs-net:

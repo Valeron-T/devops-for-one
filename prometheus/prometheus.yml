@@ -1,0 +1,11 @@
+global:
+  scrape_interval: 15s
+
+# Demo targets for now
+scrape_configs:
+  - job_name: 'node_exporter'
+    metrics_path: '/metrics'
+    static_configs:
+      - targets: ['demo.promlabs.com']
+        labels:
+          instance: 'demo_server'
