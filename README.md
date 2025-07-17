@@ -4,7 +4,9 @@ _A beginner-friendly series on logging and monitoring FastAPI, Scrapy, Celery, a
 
 This setup gives you centralized logging, metrics, and dashboards with minimal moving parts — ideal for small projects, self-hosted environments, small prod or dev/test workloads.
 
-Visit my medium publication for detailed explaination of the services used: [DevOps for One](https://medium.com/@valerontoscano/devops-for-one-observability-on-a-single-ec2-8486954ba854)
+Visit my medium publication for more detailed explaination: 
+1. [Observability on a Single EC2 - Intro & Setup ](https://medium.com/@valerontoscano/devops-for-one-observability-on-a-single-ec2-8486954ba854)
+2. [Shipping Logs to Elasticsearch with Fluent Bit](https://medium.com/@valerontoscano/devops-for-one-shipping-logs-to-elasticsearch-with-fluent-bit-4d7cabc452ef)
 
 ***
 ### Pre-requisites
@@ -111,3 +113,9 @@ docker restart kibana
 ```
 
 -  You should now see the kibana login page where you can login as the `elastic` user using it's credentials.
+
+---
+
+### Setting Up Fluent Bit
+
+My second article describes how to create roles and users in Elasticsearch, and how to configure Fluent Bit to ship logs to Elasticsearch. Please check that out for details: [Shipping Logs to Elasticsearch with Fluent Bit](https://medium.com/@valerontoscano/devops-for-one-shipping-logs-to-elasticsearch-with-fluent-bit-4d7cabc452ef)
