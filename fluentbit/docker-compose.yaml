@@ -1,0 +1,16 @@
+services:
+  fluentbit-node:
+    image: cr.fluentbit.io/fluent/fluent-bit
+    ports:
+      - "24224:24224"
+      - "24224:24224/udp"
+    volumes:
+      - ./fluent-bit.conf:/fluent-bit/etc/fluent-bit.conf:ro
+      - ./parsers.conf:/fluent-bit/etc/parsers.conf:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /home/val/logs:/var/log
+    environment:
+      - FLUENTBIT_PASSWORD=${FLUENTBIT_PASSWORD}
+      - LOG_DIR=${LOG_DIR}
+    user: "0:0"
+    network_mode: host
